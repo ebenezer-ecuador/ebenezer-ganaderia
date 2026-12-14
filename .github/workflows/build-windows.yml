@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['app/**','scripts/**','package.json','tauri.conf.json','.github/workflows/build-windows.yml']
+    paths: ['app/**','scripts/**','package.json','src-tauri/**','.github/workflows/build-windows.yml']
 jobs:
   windows:
     runs-on: windows-latest
