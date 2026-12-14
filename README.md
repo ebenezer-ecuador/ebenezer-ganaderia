@@ -1,6 +1,6 @@
 # EBENEZER GANADERÍA V9.2
 
-Sistema profesional de gestión ganadera. Este repositorio contiene la documentación técnica y la base inicial para la evolución multiplataforma.
+Sistema de gestión ganadera con evolución multiplataforma.
 
 ## Plataformas objetivo
 - Android instalable (APK).
@@ -8,19 +8,30 @@ Sistema profesional de gestión ganadera. Este repositorio contiene la documenta
 - Aplicación web mediante HTTPS.
 
 ## Decisiones aprobadas
-- Base de datos centralizada compartida entre técnicos autorizados.
-- Sincronización bidireccional cuando exista Internet.
-- Modo de trabajo sin conexión con sincronización posterior.
-- Perfiles de Administrador y Técnico.
-- Respaldo y restauración exclusivamente manual, bajo control del Administrador. No se programarán respaldos automáticos.
+- Datos compartidos entre Administrador y Técnicos activos.
+- Sincronización con Supabase cuando exista Internet.
+- Conservación local de registros para continuidad temporal sin conexión.
+- Respaldo y restauración exclusivamente manual, bajo control del Administrador.
+- No se programarán respaldos automáticos.
+
+## Migraciones Supabase
+1. `supabase/migrations/001_initial_schema.sql`: perfiles, clientes, fincas, animales, evaluaciones y auditoría.
+2. `supabase/migrations/002_shared_records.sql`: tabla de snapshots completos compartidos `livestock_records`, políticas RLS y auditoría.
+
+Ejecutar las migraciones en orden desde Supabase SQL Editor. La segunda migración requiere que la primera ya haya creado `profiles`, `write_audit_log()` y `set_updated_at()`.
 
 ## Documentación
-- [Arquitectura aprobada](docs/ARQUITECTURA_V9_2.md)
 - [Mapeo y preservación de datos V9.2](docs/MAPEO_MIGRACION_V9_2.md)
-- [Esquema inicial de base de datos Supabase](supabase/migrations/001_initial_schema.sql)
+- [Esquema inicial](supabase/migrations/001_initial_schema.sql)
+- [Sincronización compartida](supabase/migrations/002_shared_records.sql)
 
-## Estado actual
-Se ha documentado la arquitectura, creado el esquema SQL inicial y definido el mapeo de los campos del formulario local V9.2. Todavía no están configurados el proyecto Supabase, la autenticación central, el cliente de sincronización offline ni los paquetes APK/EXE.
+## Estado de implementación
+- Inicio de sesión Supabase: configurado y probado por el propietario.
+- Perfil de administrador: creado y reconocido.
+- Sincronización de registros: cliente HTML de integración preparado; requiere aplicar la migración 002 y probar con registros de prueba.
+- Gestión de altas de usuarios Auth: pendiente de función segura de servidor; no crear usuarios desde el navegador con privilegios administrativos.
+- Cola offline con resolución de conflictos: pendiente de endurecimiento y pruebas.
+- APK, EXE y publicación HTTPS: pendientes.
 
 ## Seguridad
-No subir contraseñas, datos reales de clientes o animales, claves privadas ni la clave `service_role` de Supabase a este repositorio público.
+Usar únicamente Project URL y publishable/anon key en el cliente. Nunca incluir `service_role`, contraseñas ni datos reales de clientes/animales en HTML distribuido o repositorios públicos.
