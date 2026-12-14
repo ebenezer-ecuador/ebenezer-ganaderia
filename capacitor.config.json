@@ -1,0 +1,8 @@
+{
+  "appId": "com.ebenezer.ganaderia",
+  "appName": "EBENEZER Ganadería",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
