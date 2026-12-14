@@ -28,6 +28,9 @@
       "msi"
     ],
     "shortDescription": "Gestión ganadera y evaluación nutricional bovina",
-    "category": "Business"
+    "category": "Business",
+    "icon": [
+      "icons/icon.ico"
+    ]
   }
 }
