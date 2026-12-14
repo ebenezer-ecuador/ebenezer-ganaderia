@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "description": "Permisos básicos de la ventana principal de EBENEZER Ganadería",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}
