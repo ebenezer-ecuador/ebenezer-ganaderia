@@ -1,0 +1,12 @@
+import { mkdir, copyFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const root=process.cwd();
+await mkdir(resolve(root,'www'),{recursive:true});
+await copyFile(resolve(root,'app/EBENEZER_GANADERIA_V9_2_SYNC.html'),resolve(root,'www/index.html'));
+await writeFile(resolve(root,'www/manifest.webmanifest'),JSON.stringify({name:'EBENEZER Ganadería',short_name:'EBENEZER',start_url:'.',display:'standalone',background_color:'#f3f7f4',theme_color:'#176b45',lang:'es',icons:[]},null,2));
+await writeFile(resolve(root,'www/sw.js'),`const CACHE='ebenezer-v9.2-shell';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest']))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match('./index.html'))))});`);
+let html=await (await import('node:fs/promises')).readFile(resolve(root,'www/index.html'),'utf8');
+if(!html.includes('manifest.webmanifest')) html=html.replace('</head>','<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#176b45"></head>');
+if(!html.includes("navigator.serviceWorker")) html=html.replace('</body>','<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script></body>');
+await writeFile(resolve(root,'www/index.html'),html);
+console.log('Web/PWA preparada en www/. La autenticación y sincronización requieren conexión a Supabase.');
