@@ -21,3 +21,5 @@ jobs:
           name: EBENEZER-GANADERIA-V9.2-Windows-Installer
           path: src-tauri/target/release/bundle/**/*
           if-no-files-found: error
+
+# rebuild after moving Tauri configuration into src-tauri
