@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EBENEZER Ganadería V9.2 · Prueba de acceso Supabase</title>
+<style>
+:root{--g:#176b45;--bg:#f3f7f4;--ink:#193328;--mut:#65776d;--line:#dce7df;--red:#a12d22}
+body[data-theme="blue"]{--g:#245b9a;--bg:#f2f6fc;--ink:#1c3048;--line:#d9e3f1}
+body[data-theme="purple"]{--g:#7046a0;--bg:#f7f3fb;--ink:#352443;--line:#e5dcef}
+body[data-theme="brown"]{--g:#8a5a32;--bg:#faf5ef;--ink:#3d2d20;--line:#eadfd3}
+body[data-theme="dark"]{--g:#4b9b72;--bg:#17221c;--ink:#e5eee8;--mut:#aabbb0;--line:#35483d}
+body[data-theme="dark"] .card,body[data-theme="dark"] .metric{background:#202e26}
+body[data-theme="dark"] input,body[data-theme="dark"] select{background:#17221c;color:var(--ink);border-color:#506457}
+body[data-theme="dark"] .secondary{background:#30483a;color:#d8eee0}
+.palette{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.palette-group{padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.palette-title{font-weight:700;font-size:14px;margin-bottom:7px}
+.swatch{flex:0 0 42px}
+.swatch{width:42px;height:42px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #9aa99f;cursor:pointer}
+.swatch[aria-pressed="true"]{outline:3px solid var(--g);outline-offset:3px}
+*{box-sizing:border-box}body{margin:0;background:var(--screen-bg,var(--bg));color:var(--ink);font:15px system-ui,Arial}
+header{background:var(--header-color,linear-gradient(120deg,#104d32,#27865a));color:white;padding:22px;transition:background .2s}main{max-width:980px;margin:auto;padding:14px}
+h1{font-size:23px;margin:0}header p{margin:5px 0 0;font-size:13px;opacity:.9}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:13px 0}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:650;margin:8px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;font-size:16px;background:white;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:12px}.metric b{display:block;font-size:20px;margin:4px 0}.metric span{font-size:12px;color:var(--mut)}
+button{border:0;border-radius:9px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:var(--g);color:white}.secondary{background:#e8f0eb;color:var(--g)}.danger{background:#ffebe8;color:var(--red)}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.note{background:#fff8e8;border:1px solid #f0dfb8;padding:11px;border-radius:10px;font-size:13px;line-height:1.5}.hint{color:var(--mut);font-size:12px;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+.pill{font-weight:700;padding:4px 8px;border-radius:20px;font-size:12px}.ok{background:#e1f4e8;color:#176b45}.warn{background:#fff0cc;color:#875b00}.bad{background:#ffe3e0;color:#a12d22}.neutral{background:#e9eef0;color:#45565d}
+@media(max-width:620px){.grid,.metrics{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:white}.card{break-inside:avoid;box-shadow:none}.actions,.no-print{display:none!important}}
+
+body:not(.logged-in)>header,body:not(.logged-in)>main{display:none!important}
+#authGate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--screen-bg,var(--bg))}
+body.logged-in #authGate{display:none}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 36px #0002;color:#193328}
+.auth-card h2{margin-top:0;color:#176b45}
+.auth-card label{display:block;font-weight:600;margin:12px 0 5px}
+.auth-card input,.auth-card select{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:9px;font:inherit}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.auth-actions button,.user-admin button{padding:10px 14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:700;cursor:pointer}
+.auth-actions .secondary,.user-admin .secondary{background:#e8efe9;color:#193328}
+#authMessage,#userMessage{margin-top:12px;font-size:13px;color:#a12d22}
+.user-admin{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;background:#f8fbf9}
+.user-admin input,.user-admin select{padding:9px;border:1px solid #cbd8cf;border-radius:8px;font:inherit;max-width:100%}
+.user-row{display:grid;grid-template-columns:1fr 110px 90px auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+#sessionBar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#e9f1eb;color:#193328;font-size:13px}
+#sessionBar button{border:0;border-radius:8px;padding:7px 10px;background:#176b45;color:white;cursor:pointer;font-weight:700}
+@media(max-width:560px){.user-row{grid-template-columns:1fr 1fr}.user-row button{grid-column:span 2}}
+
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div id="authGate">
+ <section class="auth-card">
+  <h1 style="color:#176b45;margin-bottom:6px">EBENEZER GANADERÍA</h1>
+  <p style="margin-top:0;color:#65776d">Acceso seguro al sistema de gestión ganadera</p>
+  <div id="firstAdmin" hidden>
+   <h2>Configuración inicial del administrador</h2>
+   <p>Primero crea la cuenta principal. Después podrás crear usuarios técnicos y otros administradores.</p>
+   <label for="setupName">Nombre del administrador</label><input id="setupName" autocomplete="name" placeholder="Nombre completo">
+   <label for="setupUser">Usuario administrador</label><input id="setupUser" autocomplete="username" placeholder="Ej. ebenezeradmin">
+   <label for="setupPass">Contraseña (mínimo 8 caracteres)</label><input id="setupPass" type="password" autocomplete="new-password">
+   <label for="setupPass2">Confirmar contraseña</label><input id="setupPass2" type="password" autocomplete="new-password">
+   <div class="auth-actions"><button id="createFirstAdmin" type="button">CREAR ADMINISTRADOR</button></div>
+  </div>
+  <div id="loginPanel" hidden>
+   <h2>Iniciar sesión</h2>
+   <label for="loginUser">Correo electrónico</label><input id="loginUser" type="email" autocomplete="username" placeholder="correo@ejemplo.com">
+   <label for="loginPass">Contraseña</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña">
+   <div class="auth-actions"><button id="loginButton" type="button">INICIAR SESIÓN</button><button id="showPass" class="secondary" type="button">MOSTRAR CONTRASEÑA</button></div>
+  </div>
+  <div id="authMessage" role="status" aria-live="polite"></div>
+  <p style="font-size:11px;color:#65776d;margin-top:18px">Acceso centralizado mediante Supabase. Cada usuario debe tener una cuenta activa y un perfil autorizado.</p>
+ </section>
+</div>
+<div id="sessionBar" hidden><span id="sessionLabel"></span><button id="manageUsersButton" type="button">USUARIOS</button><button id="logoutButton" type="button">CERRAR SESIÓN</button></div>
+
+<header><h1>EBENEZER GANADERÍA · V9.2</h1><p>Registro de clientes, animales y evaluación nutricional bovina</p></header>
+<main>
+<section class="note" style="margin:12px 0">FASE DE PRUEBA: el inicio de sesión ya usa Supabase. Los registros ganaderos todavía se guardan localmente en este dispositivo; la sincronización compartida se implementará en una etapa posterior.</section>
+
+<section class="user-admin" id="userAdminPanel" hidden>
+ <h2>Administración de usuarios</h2>
+ <p class="hint">Solo el administrador puede crear, activar, desactivar y eliminar cuentas.</p>
+ <div class="grid">
+  <div><label for="newUserName">Nombre completo</label><input id="newUserName" placeholder="Nombre del usuario"></div>
+  <div><label for="newUsername">Nombre de usuario</label><input id="newUsername" placeholder="Usuario único"></div>
+  <div><label for="newUserPass">Contraseña inicial (mínimo 8 caracteres)</label><input id="newUserPass" type="password" autocomplete="new-password"></div>
+  <div><label for="newUserRole">Perfil</label><select id="newUserRole"><option value="technician">Técnico</option><option value="admin">Administrador</option></select></div>
+ </div>
+ <div class="auth-actions"><button id="addUserButton" type="button">CREAR USUARIO</button><button id="hideUsersButton" class="secondary" type="button">OCULTAR</button></div>
+ <div id="usersList"></div><div id="userMessage" role="status"></div>
+</section>
+
+<section class="card">
+<h2>1. Registro del propietario / cliente</h2>
+<div class="grid">
+<div><label for="client">Nombre y apellido del propietario o cliente</label><input id="client" placeholder="Nombre completo"></div>
+<div><label for="cedula">Cédula de identidad</label><input id="cedula" inputmode="numeric" maxlength="10" placeholder="10 dígitos"></div>
+<div><label for="phone">Teléfono</label><input id="phone" type="tel" placeholder="Número de contacto"></div>
+<div><label for="community">Comunidad / sector</label><input id="community" placeholder="Ej. Palmira, Guamote"></div>
+<div><label for="farm">Nombre de la finca</label><input id="farm" placeholder="Nombre o referencia de finca"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Identificación y requerimientos automáticos</h2>
+<div class="grid">
+<div><label for="animal">Categoría</label><select id="animal"><option value="milk">Vaca lechera en producción</option><option value="dry">Vaca seca</option><option value="heifer">Vaquilla / novilla</option><option value="steer">Torete</option><option value="bull">Toro adulto</option></select></div>
+<div><label for="tag">Arete / código del animal</label><input id="tag" placeholder="Ej. V-001"></div>
+<div><label for="weight">Peso vivo (kg)</label><input id="weight" type="number" min="30" max="1500" value="400"></div>
+<div><label for="breed">Raza o cruce</label><select id="breed"><option value="mixed">Mestiza / raza no identificada</option><option value="holstein">Holstein</option><option value="jersey">Jersey</option><option value="brown">Brown Swiss</option><option value="cross">Cruce lechero</option></select></div>
+<div><label for="parity">Número de parto</label><select id="parity"><option value="first">Primípara (primer parto)</option><option value="multi" selected>Multípara</option><option value="unknown">No se conoce</option></select></div>
+<div><label for="stage">Etapa de lactancia / condición</label><select id="stage"><option value="early">Inicio de lactancia (0–100 días)</option><option value="mid" selected>Media lactancia (101–200 días)</option><option value="late">Final de lactancia (más de 200 días)</option><option value="dry">Vaca seca</option><option value="growth">Crecimiento / desarrollo</option></select></div>
+<div><label>Producción diaria estimada automáticamente</label><div class="metric"><b id="milkEstimate">—</b><span>litros/día estimados; no es medición de leche ordeñada</span></div></div>
+<div><label for="date">Fecha de evaluación</label><input id="date" type="date"></div>
+</div>
+<div class="metrics" style="margin-top:12px">
+<div class="metric"><span>Potencial productivo orientativo</span><b id="milkPotential">—</b><span>rango estimado de litros/día según raza y etapa</span></div>
+<div class="metric"><span>Rango productivo orientativo</span><b id="milkRangeDetail">—</b><span>litros/día según raza, peso y etapa</span></div>
+<div class="metric"><span>Agua requerida estimada</span><b id="rwater">—</b><span>litros/día</span></div>
+<div class="metric"><span>Materia seca requerida</span><b id="rdmi">—</b><span>kg MS/día</span></div>
+<div class="metric"><span>Pasto verde equivalente*</span><b id="rgrass">—</b><span>kg fresco/día</span></div>
+<div class="metric"><span>Mineral orientativo</span><b id="rmin">—</b><span>gramos/día; validar etiqueta</span></div>
+</div>
+<p class="hint">La producción diaria se estima automáticamente a partir del peso, raza/cruce, número de parto, etapa de lactancia y condiciones de alimentación seleccionadas. Es una proyección orientativa, no una medición ni una predicción exacta: para conocer la producción real hay que medir la leche ordeñada.</p>
+</section>
+
+<section class="card" id="bodyWeightCard">
+<h2>3. Peso corporal objetivo y condición de la vaca lechera</h2>
+<p class="hint">Estimación orientativa para vacas adultas. El peso apropiado depende del tamaño corporal, raza, edad, número de partos, etapa de lactancia y condición corporal; no existe un único peso ideal para todas las vacas.</p>
+<div class="metrics">
+<div class="metric"><span>Rango de peso adulto orientativo</span><b id="targetWeightRange">—</b><span>kg de peso vivo</span></div>
+<div class="metric"><span>Peso de referencia para comparación</span><b id="targetWeightMid">—</b><span>kg; punto medio del rango, no una meta obligatoria</span></div>
+<div class="metric"><span>Diferencia respecto al peso actual</span><b id="weightGap">—</b><span id="weightGapLabel">—</span></div>
+<div class="metric"><span>Progreso hacia el punto de referencia</span><b id="weightProgress">—</b><span>indicador matemático, no diagnóstico de salud</span></div>
+</div>
+<div id="weightAdvice" class="note" style="margin-top:12px" aria-live="polite">Selecciona la raza y registra el peso vivo para obtener una orientación.</div>
+<p class="hint">Importante: la condición corporal debe evaluarse además del peso. En vacas lecheras, una condición cercana a 2,75–3,5 en escala de 1 a 5 suele ser un objetivo práctico según la etapa; evita intentar alcanzar un número de kilos sin valorar estructura, condición corporal, producción y salud.</p>
+</section>
+
+<section class="card">
+<h2>4. Consumo estimado automático según manejo de la finca</h2>
+<p class="hint">Selecciona las condiciones habituales. El sistema estima cobertura de agua, materia seca y acceso a minerales. Son aproximaciones de manejo, no mediciones directas.</p>
+<div class="grid">
+<div><label for="waterAccess">Disponibilidad de agua</label><select id="waterAccess"><option value="1">Agua limpia y libre acceso todo el día</option><option value=".8">Acceso limitado / interrupciones</option><option value=".55">Poca disponibilidad o bebederos insuficientes</option></select></div>
+<div><label for="forage">Disponibilidad de pasto</label><select id="forage"><option value="1">Abundante, el animal puede seleccionar</option><option value=".85">Moderada, alcanza con poco sobrante</option><option value=".7">Escasa, el animal queda con hambre</option><option value=".5">Muy escasa</option></select></div>
+<div><label for="quality">Calidad aproximada del pasto</label><select id="quality"><option value="1">Bueno: tierno, verde y bien manejado</option><option value=".85">Regular: mezcla de tierno y maduro</option><option value=".7">Bajo: muy maduro, fibroso o deteriorado</option></select></div>
+<div><label for="minAccess">Acceso a sal mineral</label><select id="minAccess"><option value="1">Disponible diariamente, producto adecuado</option><option value=".7">Se ofrece algunos días o se termina</option><option value=".4">Poca cantidad / acceso irregular</option><option value="0">No suministra sales minerales</option></select></div>
+</div>
+</section>
+
+<section class="card">
+<h2>5. Resultado automático de consumo estimado</h2><div id="summary" class="note">Completa los datos para actualizar la estimación.</div>
+<div class="metrics" style="margin:12px 0">
+<div class="metric"><span>Agua: cobertura estimada</span><b id="pwater">—</b><span id="awater">—</span></div>
+<div class="metric"><span>Materia seca: cobertura estimada</span><b id="pdmi">—</b><span id="admi">—</span></div>
+<div class="metric"><span>Minerales: indicador de acceso</span><b id="pmin">—</b><span id="amin">—</span></div>
+<div class="metric"><span>Indicador general conservador</span><b id="ptotal">—</b><span>No equivale a suficiencia nutricional total</span></div>
+</div>
+<table><thead><tr><th>Área</th><th>Requerimiento</th><th>Estimación</th><th>Cobertura</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<section class="card" id="recommendationCard">
+<h2>6. Recomendaciones técnicas automáticas para el propietario</h2>
+<div id="recommendations" class="note" aria-live="polite">Completa la identificación y las condiciones de manejo para generar recomendaciones.</div>
+<p class="hint">Las recomendaciones se generan a partir de los indicadores estimados o de las mediciones ingresadas. Son orientaciones para revisar en finca, no una prescripción de ración ni un diagnóstico veterinario.</p>
+</section>
+
+<section class="card" id="followupCard">
+<h2>6. Próxima evaluación, pesaje y visita técnica</h2>
+<p class="hint">El sistema propone fechas de seguimiento a partir de la fecha de evaluación y categoría del animal. Puedes ajustar el intervalo según el estado del ganado y tu criterio técnico.</p>
+<div class="metrics">
+<div class="metric"><span>Próxima evaluación nutricional</span><b id="nextNutrition">—</b><span id="nutritionInterval">—</span></div>
+<div class="metric"><span>Próximo pesaje</span><b id="nextWeight">—</b><span id="weightInterval">—</span></div>
+<div class="metric"><span>Próxima visita técnica</span><b id="nextVisit">—</b><span id="visitInterval">—</span></div>
+<div class="metric"><span>Frecuencia sugerida</span><b id="followupFrequency">—</b><span>ajustable según riesgo y evolución</span></div>
+</div>
+<div class="grid">
+<div><label for="evalInterval">Intervalo de evaluación (días)</label><select id="evalInterval"><option value="15">Cada 15 días</option><option value="30" selected>Cada 30 días</option><option value="45">Cada 45 días</option><option value="60">Cada 60 días</option></select></div>
+<div><label for="weighInterval">Intervalo de pesaje (días)</label><select id="weighInterval"><option value="15">Cada 15 días</option><option value="30" selected>Cada 30 días</option><option value="45">Cada 45 días</option><option value="60">Cada 60 días</option><option value="90">Cada 90 días</option></select></div>
+<div><label for="visitIntervalInput">Intervalo de visita (días)</label><select id="visitIntervalInput"><option value="7">Cada 7 días</option><option value="15">Cada 15 días</option><option value="30" selected>Cada 30 días</option><option value="45">Cada 45 días</option><option value="60">Cada 60 días</option></select></div>
+</div>
+<div class="note" id="followupAdvice">Las fechas se calculan automáticamente y se guardan con el registro del animal.</div>
+</section>
+
+<section class="card">
+<h2>7. Mediciones reales opcionales</h2><p class="hint">Cuando puedas medir consumos, introduce los datos. Las mediciones reemplazan las estimaciones de manejo.</p>
+<div class="grid">
+<div><label for="measWater">Agua medida (L/día)</label><input id="measWater" type="number" min="0" step=".1"></div>
+<div><label for="offered">Pasto ofrecido (kg fresco/día)</label><input id="offered" type="number" min="0" step=".1"></div>
+<div><label for="refused">Pasto rechazado (kg fresco/día)</label><input id="refused" type="number" min="0" step=".1"></div>
+<div><label for="dm">Materia seca del pasto (%)</label><input id="dm" type="number" min="1" max="100" step=".1" placeholder="Ej. 20"></div>
+<div><label for="measMin">Sal mineral consumida (g/día)</label><input id="measMin" type="number" min="0" step="1"></div>
+<div><label for="otherMS">Otros alimentos: materia seca (kg/día)</label><input id="otherMS" type="number" min="0" step=".1"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>8. Gestión de registros</h2>
+<label for="recordSearch">Buscar cliente por cédula o apellido</label>
+<div class="grid"><div><input id="recordSearch" placeholder="Escribe cédula o apellido"></div><div><button class="secondary" id="searchClient" type="button">BUSCAR CLIENTE</button></div></div>
+<p class="hint">La búsqueda consulta únicamente los registros guardados en este navegador; no consulta el Registro Civil ni bases externas.</p>
+<label for="savedRecords">Resultados / registros guardados en este dispositivo</label><select id="savedRecords"><option value="">— Selecciona un registro guardado —</option></select>
+<div class="actions">
+<button class="primary" id="save">GUARDAR NUEVO</button><button class="primary" id="saveQuick">GUARDAR</button><button class="secondary" id="update">ACTUALIZAR</button>
+<button class="secondary" id="edit">EDITAR</button><button class="secondary" id="viewAgain">VISUALIZAR DE NUEVO</button>
+<button class="secondary" id="clear">LIMPIAR</button><button class="secondary" id="print">IMPRIMIR</button><button class="danger" id="delete">ELIMINAR</button>
+</div>
+<p class="hint">Guardar conserva los datos en el almacenamiento local de este navegador y dispositivo mediante la base de datos del navegador y una copia rápida. No se sincronizan automáticamente con otros teléfonos ni con la nube. Exporta o imprime los informes para respaldo.</p>
+<div id="message" class="hint" aria-live="polite"></div>
+</section>
+<section class="card" id="settingsCard"><h2>9. Configuración visual del software V8.0</h2>
+<p class="hint">Personaliza por separado el encabezado superior y el fondo general de la pantalla. Los colores se guardan en este dispositivo.</p>
+<div class="palette-group"><div class="palette-title">A. Color del encabezado superior</div><div class="palette">
+<button class="swatch" style="background:#176b45" data-header-choice="#176b45" title="Verde"></button>
+<button class="swatch" style="background:#245b9a" data-header-choice="#245b9a" title="Azul"></button>
+<button class="swatch" style="background:#7046a0" data-header-choice="#7046a0" title="Morado"></button>
+<button class="swatch" style="background:#a83245" data-header-choice="#a83245" title="Vino"></button>
+<button class="swatch" style="background:#bd641e" data-header-choice="#bd641e" title="Naranja"></button>
+<button class="swatch" style="background:#087e83" data-header-choice="#087e83" title="Turquesa"></button>
+<button class="swatch" style="background:#34495e" data-header-choice="#34495e" title="Gris azulado"></button>
+<button class="swatch" style="background:#263238" data-header-choice="#263238" title="Grafito"></button>
+</div><p id="headerColorMessage" class="hint">Encabezado: verde.</p></div>
+<div class="palette-group"><div class="palette-title">B. Color del fondo de pantalla</div><div class="palette">
+<button class="swatch" style="background:#f3f7f4" data-bg-choice="#f3f7f4" title="Verde claro"></button>
+<button class="swatch" style="background:#edf4fb" data-bg-choice="#edf4fb" title="Azul claro"></button>
+<button class="swatch" style="background:#f5effa" data-bg-choice="#f5effa" title="Lila claro"></button>
+<button class="swatch" style="background:#fff3e8" data-bg-choice="#fff3e8" title="Crema"></button>
+<button class="swatch" style="background:#f8eeee" data-bg-choice="#f8eeee" title="Rosado claro"></button>
+<button class="swatch" style="background:#eef7f6" data-bg-choice="#eef7f6" title="Turquesa claro"></button>
+<button class="swatch" style="background:#eeeeee" data-bg-choice="#eeeeee" title="Gris claro"></button>
+<button class="swatch" style="background:#e2e7e4" data-bg-choice="#e2e7e4" title="Gris verdoso"></button>
+<button class="swatch" style="background:#26312b" data-bg-choice="#26312b" title="Oscuro"></button>
+</div><p id="bgColorMessage" class="hint">Fondo: verde claro.</p></div>
+<div class="palette-group"><div class="palette-title">C. Color de botones y acentos</div><div class="palette">
+<button class="swatch" style="background:#176b45" data-theme-choice="green" title="Verde"></button>
+<button class="swatch" style="background:#245b9a" data-theme-choice="blue" title="Azul"></button>
+<button class="swatch" style="background:#7046a0" data-theme-choice="purple" title="Morado"></button>
+<button class="swatch" style="background:#8a5a32" data-theme-choice="brown" title="Marrón"></button>
+<button class="swatch" style="background:#17221c" data-theme-choice="dark" title="Oscuro"></button>
+</div><p id="themeMessage" class="hint">Acentos: verde.</p></div>
+<button class="secondary" id="resetVisual" type="button">RESTABLECER COLORES</button></section>
+<section class="card"><h2>11. Advertencia técnica</h2><div class="note">El peso vivo no permite conocer por sí solo la producción máxima de leche ni el consumo real. Los rangos de leche y coberturas son orientativos. Para formular una dieta se requiere análisis de forraje y suplementos, condición corporal, etapa fisiológica y evaluación profesional. No uses el indicador general como diagnóstico clínico ni aumentes minerales a ciegas.</div><p class="hint">*Pasto verde equivalente calculado suponiendo 20% de materia seca. La humedad real del pasto modifica este valor.</p></section>
+<footer class="hint" style="text-align:center;padding:16px">EBENEZER GANADERÍA · Seguimiento técnico de finca · Versión 9.2</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), n=id=>$(id).value===''?null:Number($(id).value), f=(x,d=1)=>Number(x).toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ids=['client','cedula','phone','community','farm','animal','tag','weight','breed','parity','stage','date','waterAccess','forage','quality','minAccess','measWater','offered','refused','dm','measMin','otherMS','evalInterval','weighInterval','visitIntervalInput'];
+let R={};
+function milkRange(){
+ const breed=$('breed').value,stage=$('stage').value,parity=$('parity').value,w=n('weight')||400;
+ const ranges={mixed:[4,9],holstein:[14,28],jersey:[10,20],brown:[10,20],cross:[7,16]};
+ let [lo,hi]=ranges[breed],weightFactor=Math.max(.75,Math.min(1.12,w/500));
+ if(parity==='first'){lo*=.82;hi*=.88}
+ if(stage==='early'){lo*=1.00;hi*=1.00}
+ if(stage==='mid'){lo*=.90;hi*=.90}
+ if(stage==='late'){lo*=.68;hi*=.68}
+ if(stage==='dry'||$('animal').value!=='milk')return {range:'No aplica',estimate:0};
+ lo*=weightFactor;hi*=weightFactor;
+ let forageFactor=Number($('forage').value)*Number($('quality').value);
+ let mineralFactor=.90+.10*Number($('minAccess').value);
+ let estimate=((lo+hi)/2)*Math.min(1,forageFactor)*mineralFactor;
+ return {range:f(lo,0)+'–'+f(hi,0)+' L',estimate:estimate};
+}
+function bodyWeightAssessment(){
+ const breed=$('breed').value, parity=$('parity').value, category=$('animal').value;
+ const w=n('weight');
+ // Broad adult female dairy-cow reference bands; local frame and genetics must be confirmed.
+ const bands={
+  holstein:[600,700],
+  jersey:[400,500],
+  brown:[550,650],
+  cross:[450,600],
+  mixed:[450,600]
+ };
+ let [lo,hi]=bands[breed]||bands.mixed;
+ // First-calving females may still be growing; use a lower provisional band.
+ if(parity==='first'){lo*=.90;hi*=.95}
+ const mid=(lo+hi)/2;
+ $('targetWeightRange').textContent=Math.round(lo)+'–'+Math.round(hi);
+ $('targetWeightMid').textContent=Math.round(mid);
+ if(!w||w<30){
+  $('weightGap').textContent='—';$('weightGapLabel').textContent='Registra el peso actual';
+  $('weightProgress').textContent='—';
+  $('weightAdvice').textContent='Introduce el peso vivo y confirma la raza o cruce. La banda es una referencia inicial, no una certificación genética.';
+  return;
+ }
+ const diff=mid-w;
+ $('weightGap').textContent=Math.abs(diff).toFixed(1)+' kg';
+ $('weightGapLabel').textContent=diff>5?'por debajo del punto medio':diff< -5?'por encima del punto medio':'cerca del punto medio';
+ const progress=Math.max(0,Math.min(100,w/mid*100));
+ $('weightProgress').textContent=Math.round(progress)+'%';
+ let advice='';
+ if(category!=='milk'&&category!=='dry'){
+  advice='Este rango está pensado para vacas adultas lecheras. Para vaquillas, toretes y toros se necesita una curva de crecimiento específica por edad, sexo y raza; no uses esta cifra como meta.';
+ }else if(diff>5){
+  advice='<b>Está por debajo del punto medio orientativo.</b> Diferencia matemática: '+diff.toFixed(1)+' kg. Antes de buscar aumento de peso, evalúa condición corporal (escala 1–5), dentición, parásitos, salud, consumo real y producción. Mantén forraje de buena calidad y agua permanente; mide oferta y rechazo. Ajusta energía y proteína de forma gradual con asesoramiento técnico y según análisis de alimentos. No sobrealimentes ni persigas el peso a costa de la salud.';
+ }else if(diff< -5){
+  advice='<b>Está por encima del punto medio orientativo.</b> No intentes bajar kilos automáticamente: verifica condición corporal, estructura y etapa de lactancia. Si está excesivamente engrasada, revisa el balance de la ración y evita cambios bruscos o restricciones severas; solicita evaluación técnica.';
+ }else{
+  advice='<b>Está cerca del punto medio orientativo.</b> Mantén una dieta equilibrada para su producción y etapa, agua limpia, forraje de calidad y seguimiento periódico del peso y condición corporal. Estar cerca del rango no garantiza por sí solo buena salud o genética.';
+ }
+ if(parity==='first') advice+=' Al ser primípara, considera que todavía puede estar creciendo; compara con vacas adultas del mismo tamaño y no la fuerces a alcanzar el peso de una multípara.';
+ $('weightAdvice').innerHTML=advice;
+}
+function calc(){
+ bodyWeightAssessment();
+ let w=n('weight'),cat=$('animal').value,stage=$('stage').value;
+ if(!w||w<30||w>1500){$('summary').textContent='Introduce un peso válido entre 30 y 1500 kg.';$('milkEstimate').textContent='—';$('milkPotential').textContent='—';$('milkRangeDetail').textContent='—';return}
+ let milkData=milkRange(),milk=milkData.estimate;
+ $('milkPotential').textContent=milkData.range;$('milkRangeDetail').textContent=milkData.range;$('milkEstimate').textContent=milk>0?f(milk,1)+' L':'No aplica';
+ let frac={milk:.025,dry:.020,heifer:.025,steer:.025,bull:.020}[cat];
+ if(stage==='growth'&&(cat==='heifer'||cat==='steer'))frac+=.002;
+ let dmi=w*frac,water=dmi*4.5+(cat==='milk'?milk*3.5:0);
+ if(stage==='early'&&cat==='milk')water*=1.05;
+ let minlo=w*(cat==='milk'?.25:.15),minhi=w*(cat==='milk'?.35:.25);
+ R={w,dmi,water,minlo,minhi};
+ $('rwater').textContent=f(water,0)+' L';$('rdmi').textContent=f(dmi,2)+' kg';$('rgrass').textContent=f(dmi/.20,1)+' kg';$('rmin').textContent=f(minlo,0)+'–'+f(minhi,0)+' g';
+ render();
+}
+function state(p){return p>=95&&p<=115?['Adecuado según estimación','ok']:p>=80?['Atención: posible déficit','warn']:['Déficit probable','bad']}
+function render(){
+ if(!R.w)return;
+ let mw=n('measWater'),of=n('offered'),re=n('refused'),dm=n('dm'),mm=n('measMin'),om=n('otherMS');
+ let water=mw!==null?mw:R.water*Number($('waterAccess').value);
+ let wp=water/R.water*100;
+ let gms=(of!==null&&dm!==null)?Math.max(0,of-(re||0))*dm/100:null;
+ let ms=gms!==null?gms+(om||0):R.dmi*Number($('forage').value)*Number($('quality').value);
+ let mp=ms/R.dmi*100;
+ let minp=mm!==null?mm/R.minlo*100:Number($('minAccess').value)*100;
+ let overall=Math.min(wp,mp,minp);
+ $('pwater').textContent=f(wp,0)+'%';$('awater').textContent=f(water,1)+' L/día estimados';
+ $('pdmi').textContent=f(mp,0)+'%';$('admi').textContent=f(ms,2)+' kg MS/día estimados';
+ $('pmin').textContent=f(minp,0)+'%';$('amin').textContent=mm!==null?f(mm,0)+' g medidos':'Acceso estimado según manejo';
+ $('ptotal').textContent=f(overall,0)+'%';
+ let rows=[['Agua',R.water,water,wp,'L/día'],['Materia seca total',R.dmi,ms,mp,'kg MS/día'],['Indicador de minerales',R.minlo,minp/100*R.minlo,minp,'g/día equivalente']];
+ $('rows').innerHTML=rows.map(x=>{let s=state(x[3]);return `<tr><td>${x[0]}</td><td>${f(x[1],2)} ${x[4]}</td><td>${f(x[2],2)} ${x[4]}</td><td>${f(x[3],0)}%</td><td><span class="pill ${s[1]}">${s[0]}</span></td></tr>`}).join('');
+ $('summary').innerHTML='<b>Indicador conservador: '+f(overall,0)+'%.</b> Es el menor de los indicadores de agua, materia seca y acceso a minerales. No es una suma de nutrientes ni certifica una ración balanceada.';
+ let rec=[];
+ if(wp<95){
+   rec.push('<li><b>Agua:</b> mejorar el acceso continuo a agua limpia; revisar caudal, limpieza y espacio de bebederos. Confirmar el consumo real y vigilar especialmente días calurosos y vacas de mayor producción.</li>');
+ }else{
+   rec.push('<li><b>Agua:</b> mantener agua limpia y disponible todo el día; verificar periódicamente que el bebedero funcione y que no haya competencia excesiva.</li>');
+ }
+ if(mp<95){
+   rec.push('<li><b>Pasto y alimentación:</b> revisar la cantidad disponible y evitar que el animal se quede sin forraje. Ofrecer forraje de mejor calidad y medir oferta y rechazo; analizar materia seca, proteína y energía antes de ajustar la ración.</li>');
+ }else{
+   rec.push('<li><b>Pasto y alimentación:</b> mantener el manejo del forraje y comprobar con pesaje de oferta/rechazo y análisis de materia seca que la cobertura estimada corresponde al consumo real.</li>');
+ }
+ if(minp<95){
+   rec.push('<li><b>Sales minerales:</b> revisar que exista acceso diario a un suplemento formulado para la categoría y zona, y comprobar la etiqueta y el consumo real. No duplicar dosis ni mezclar productos sin asesoramiento.</li>');
+ }else{
+   rec.push('<li><b>Sales minerales:</b> mantener el suministro según la etiqueta del producto y verificar consumo, disponibilidad y composición; la cobertura de acceso no confirma que calcio, fósforo o microminerales estén equilibrados.</li>');
+ }
+ if($('animal').value==='milk' && R.w){
+   rec.push('<li><b>Producción de leche:</b> registrar la leche realmente ordeñada y compararla con la estimación automática y la evolución semanal. Si la producción cae, revisar alimento, agua, etapa de lactancia, salud de ubre y estado general con el técnico o veterinario.</li>');
+ }
+ rec.push('<li><b>Seguimiento:</b> volver a pesar o evaluar condición corporal periódicamente y guardar el registro para comparar cambios. Para una conclusión nutricional completa hacen falta análisis del forraje y de los suplementos.</li>');
+ $('recommendations').innerHTML='<b>Prioridades de mejora para esta finca:</b><ol>'+rec.join('')+'</ol><b>Indicador más bajo:</b> '+(wp<=mp&&wp<=minp?'agua ('+f(wp,0)+'%)':mp<=minp?'materia seca / forraje ('+f(mp,0)+'%)':'acceso a minerales ('+f(minp,0)+'%)')+'. Estos porcentajes son estimaciones de cobertura, no mediciones directas.';
+}
+function addDays(dateStr,days){
+ let d=dateStr?new Date(dateStr+'T12:00:00'):new Date();
+ d.setDate(d.getDate()+Number(days));
+ return d.toLocaleDateString('es-EC',{year:'numeric',month:'short',day:'numeric'});
+}
+function updateFollowup(){
+ const category=$('animal').value,stage=$('stage').value;
+ let defaultEval=category==='milk'?30:(category==='heifer'||category==='steer'?30:45);
+ let defaultWeigh=(category==='heifer'||category==='steer')?30:45;
+ let defaultVisit=(stage==='early'||stage==='late')?15:30;
+ if(!$('evalInterval').dataset.userSet)$('evalInterval').value=String(defaultEval);
+ if(!$('weighInterval').dataset.userSet)$('weighInterval').value=String(defaultWeigh);
+ if(!$('visitIntervalInput').dataset.userSet)$('visitIntervalInput').value=String(defaultVisit);
+ const base=$('date').value||new Date().toISOString().slice(0,10);
+ const ei=Number($('evalInterval').value),wi=Number($('weighInterval').value),vi=Number($('visitIntervalInput').value);
+ $('nextNutrition').textContent=addDays(base,ei);$('nutritionInterval').textContent='En '+ei+' días';
+ $('nextWeight').textContent=addDays(base,wi);$('weightInterval').textContent='En '+wi+' días';
+ $('nextVisit').textContent=addDays(base,vi);$('visitInterval').textContent='En '+vi+' días';
+ $('followupFrequency').textContent=ei+' días';
+ $('followupAdvice').innerHTML='<b>Plan sugerido:</b> repetir evaluación nutricional en '+ei+' días, pesaje en '+wi+' días y visita en '+vi+' días. En vacas recién paridas, animales enfermos, pérdida de condición corporal o caída de leche, adelanta la revisión y coordina valoración veterinaria.';
+}
+['evalInterval','weighInterval','visitIntervalInput'].forEach(id=>$(id).addEventListener('change',()=>{$(id).dataset.userSet='1';updateFollowup()}));
+function snapshot(){let o={};ids.forEach(id=>o[id]=$(id).value);o.followup={nutrition:$('nextNutrition').textContent,weight:$('nextWeight').textContent,visit:$('nextVisit').textContent};return o}
+function load(o){ids.forEach(id=>{if(o[id]!==undefined)$(id).value=o[id]});['evalInterval','weighInterval','visitIntervalInput'].forEach(id=>{if(o[id])$(id).value=o[id]});updateFollowup();calc();render()}
+// Almacenamiento reforzado: IndexedDB como respaldo persistente y localStorage como copia rápida.
+const RECORD_KEY='ebenezer_ganado_v9';
+let recordsCache=[];
+let storageDb=null;
+let storageReady=false;
+function normalizeCedula(v){return String(v||'').replace(/\D/g,'')}
+function normalizeText(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function readLocalRecords(){
+ const keys=[RECORD_KEY,'ebenezer_ganado_v8','ebenezer_ganado_v6','ebenezer_ganado_v5'];
+ for(const k of keys){
+  try{
+   const raw=localStorage.getItem(k);
+   if(raw!==null){const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}
+  }catch(e){}
+ }
+ return [];
+}
+function openRecordsDb(){
+ return new Promise(resolve=>{
+  if(!('indexedDB' in window)){resolve(null);return;}
+  let req;
+  try{req=indexedDB.open('EBENEZER_GANADERIA_DB',1);}catch(e){resolve(null);return;}
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('records'))db.createObjectStore('records',{keyPath:'key'});};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>resolve(null);
+  req.onblocked=()=>resolve(null);
+ });
+}
+function idbRead(){
+ return new Promise(resolve=>{
+  if(!storageDb){resolve([]);return;}
+  try{
+   const tx=storageDb.transaction('records','readonly'),req=tx.objectStore('records').get('all');
+   req.onsuccess=()=>resolve(Array.isArray(req.result?.data)?req.result.data:[]);
+   req.onerror=()=>resolve([]);
+  }catch(e){resolve([]);}
+ });
+}
+function idbWrite(data){
+ return new Promise(resolve=>{
+  if(!storageDb){resolve(false);return;}
+  try{
+   const tx=storageDb.transaction('records','readwrite');
+   tx.objectStore('records').put({key:'all',data});
+   tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false);
+  }catch(e){resolve(false);}
+ });
+}
+function getRecords(){return recordsCache}
+async function setRecords(a){
+ recordsCache=Array.isArray(a)?a:[];
+ let localOK=false;
+ try{localStorage.setItem(RECORD_KEY,JSON.stringify(recordsCache));localOK=true;}catch(e){}
+ const dbOK=await idbWrite(recordsCache);
+ refresh();
+ $('message').textContent=(localOK||dbOK)
+  ?'Registro guardado correctamente en este dispositivo.'
+  :'No se pudo confirmar el almacenamiento. El navegador puede estar bloqueando los datos; exporta o imprime el registro como respaldo.';
+ return localOK||dbOK;
+}
+async function initializeRecordStorage(){
+ recordsCache=readLocalRecords();
+ storageDb=await openRecordsDb();
+ if(storageDb){
+  const disk=await idbRead();
+  if(disk.length){
+   // Prioriza la copia persistente con más registros, sin perder los registros locales encontrados.
+   const merged=[...disk];
+   const signature=o=>[normalizeCedula(o.cedula),normalizeText(o.client),String(o.tag||''),String(o.date||'')].join('|');
+   const seen=new Set(merged.map(signature));
+   recordsCache.forEach(o=>{const k=signature(o);if(!seen.has(k)){merged.push(o);seen.add(k);}});
+   recordsCache=merged;
+  }
+  await idbWrite(recordsCache);
+ }
+ try{localStorage.setItem(RECORD_KEY,JSON.stringify(recordsCache));}catch(e){}
+ storageReady=true;
+ refresh();
+ $('message').textContent=storageDb?'Almacenamiento local preparado (base de datos del navegador y copia rápida).':'Almacenamiento local disponible según permisos del navegador.';
+}
+function refresh(filter=''){
+ let sel=$('savedRecords'),old=sel.value,arr=getRecords();
+ const raw=String(filter||'').trim(),q=normalizeText(raw),digits=normalizeCedula(raw);
+ sel.innerHTML='<option value="">— Selecciona un registro guardado —</option>';
+ arr.forEach((r,i)=>{
+  const ced=normalizeCedula(r.cedula),name=normalizeText(r.client);
+  const match=!q || (digits.length>0 && ced.includes(digits)) || name.includes(q);
+  if(!match)return;
+  let op=document.createElement('option');op.value=String(i);
+  op.textContent=(r.client||'Sin nombre')+' · C.I. '+(r.cedula||'No registrada')+' · '+(r.tag||'Sin arete')+' · '+(r.weight||'?')+' kg';
+  sel.appendChild(op);
+ });
+ if(old&&sel.querySelector('option[value="'+old+'"]'))sel.value=old;
+}
+function selectedIndex(){let v=$('savedRecords').value;return v===''?null:Number(v)}
+$('save').onclick=async()=>{
+ let o=snapshot();
+ if(!o.client.trim()){alert('Escribe el nombre del propietario o cliente antes de guardar.');return}
+ o.cedula=(o.cedula||'').trim(); if(o.cedula && !/^\d{10}$/.test(o.cedula)){alert('La cédula debe tener 10 dígitos o dejarse vacía.');return}
+ if(!o.weight||Number(o.weight)<30){alert('Introduce el peso del animal.');return}
+ let arr=getRecords();arr.push({...o,updated:new Date().toISOString()});
+ await setRecords(arr);$('savedRecords').value=String(arr.length-1);
+};
+$('saveQuick').onclick=()=>$('save').click();
+$('update').onclick=async()=>{
+ let i=selectedIndex();if(i===null){alert('Selecciona un registro guardado para actualizar.');return}
+ let o=snapshot();o.cedula=(o.cedula||'').trim(); if(!o.client.trim()||(o.cedula&&!/^\d{10}$/.test(o.cedula))){alert('Verifica el nombre y que la cédula, si está ingresada, tenga 10 dígitos.');return}
+ let arr=getRecords();arr[i]={...o,updated:new Date().toISOString()};await setRecords(arr);$('savedRecords').value=String(i);
+};
+$('edit').onclick=()=>{
+ let i=selectedIndex();if(i===null){alert('Selecciona un registro para editar.');return}
+ let arr=getRecords();load(arr[i]);$('message').textContent='Registro cargado para edición. Modifica los campos y pulsa ACTUALIZAR.';
+ window.scrollTo({top:0,behavior:'smooth'});
+};
+$('viewAgain').onclick=()=>{
+ let i=selectedIndex();if(i===null){alert('Selecciona un registro para visualizar.');return}
+ let arr=getRecords();load(arr[i]);$('message').textContent='Registro visualizado nuevamente.';
+ $('recommendationCard').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('savedRecords').onchange=()=>{let i=selectedIndex(),arr=getRecords();if(i!==null&&arr[i]){load(arr[i]);$('message').textContent='Registro cargado.'}};
+function searchClient(){
+ let q=$('recordSearch').value.trim();
+ if(!q.trim()){refresh();$('message').textContent='Escribe una cédula o apellido para buscar.';return}
+ refresh(q);let count=$('savedRecords').options.length-1;
+ $('message').textContent=count?('Coincidencias encontradas: '+count+'. Selecciona un registro para abrirlo.'):'No se encontraron coincidencias en los registros de este dispositivo.';
+}
+$('searchClient').onclick=searchClient;
+$('recordSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchClient()});
+$('delete').onclick=async()=>{
+ let i=selectedIndex();if(i===null){alert('Selecciona primero un registro guardado para eliminarlo.');return}
+ if(!confirm('¿Eliminar este registro guardado de este dispositivo?'))return;
+ let a=getRecords();a.splice(i,1);await setRecords(a);$('message').textContent='Registro eliminado.';
+};
+$('clear').onclick=()=>{
+ if(!confirm('¿Limpiar los campos del formulario? Los registros guardados no se eliminarán.'))return;
+ ids.forEach(id=>$(id).value='');$('animal').value='milk';$('breed').value='mixed';$('parity').value='multi';$('stage').value='mid';$('weight').value='';
+ $('date').value=new Date().toISOString().slice(0,10);$('savedRecords').value='';$('recordSearch').value='';
+ calc();$('message').textContent='Formulario limpio. Los registros guardados siguen disponibles.';
+};
+$('print').onclick=()=>{calc();window.print()};
+function setTheme(theme){
+ document.body.dataset.theme=theme==='green'?'':theme;
+ localStorage.setItem('ebenezer_theme_v7',theme);
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));
+ let names={green:'verde',blue:'azul',purple:'morado',brown:'marrón',dark:'oscuro'};
+ $('themeMessage').textContent='Acentos: '+names[theme]+'.';
+}
+function setHeaderColor(color){
+ document.documentElement.style.setProperty('--header-color',color);
+ localStorage.setItem('ebenezer_header_v7',color);
+ document.querySelectorAll('[data-header-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.headerChoice===color)));
+ const labels={'#176b45':'verde','#245b9a':'azul','#7046a0':'morado','#a83245':'vino','#bd641e':'naranja','#087e83':'turquesa','#34495e':'gris azulado','#263238':'grafito'};
+ $('headerColorMessage').textContent='Encabezado: '+(labels[color]||color)+'.';
+}
+function setScreenColor(color){
+ document.documentElement.style.setProperty('--screen-bg',color);
+ localStorage.setItem('ebenezer_background_v7',color);
+ document.querySelectorAll('[data-bg-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgChoice===color)));
+ const labels={'#f3f7f4':'verde claro','#edf4fb':'azul claro','#f5effa':'lila claro','#fff3e8':'crema','#f8eeee':'rosado claro','#eef7f6':'turquesa claro','#eeeeee':'gris claro','#e2e7e4':'gris verdoso','#26312b':'oscuro'};
+ $('bgColorMessage').textContent='Fondo: '+(labels[color]||color)+'.';
+ document.body.style.color=color==='#26312b'?'#e8eee9':'';
+}
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.themeChoice)));
+document.querySelectorAll('[data-header-choice]').forEach(b=>b.addEventListener('click',()=>setHeaderColor(b.dataset.headerChoice)));
+document.querySelectorAll('[data-bg-choice]').forEach(b=>b.addEventListener('click',()=>setScreenColor(b.dataset.bgChoice)));
+$('resetVisual').addEventListener('click',()=>{
+ ['ebenezer_theme_v7','ebenezer_header_v7','ebenezer_background_v7'].forEach(k=>localStorage.removeItem(k));
+ document.documentElement.style.removeProperty('--header-color');document.documentElement.style.removeProperty('--screen-bg');document.body.style.color='';
+ setTheme('green');setHeaderColor('#176b45');setScreenColor('#f3f7f4');
+});
+ids.forEach(id=>$(id).addEventListener('input',()=>{calc();updateFollowup()}));
+['date','animal','stage'].forEach(id=>$(id).addEventListener('change',updateFollowup));
+$('date').value=new Date().toISOString().slice(0,10);refresh();updateFollowup();setTheme(localStorage.getItem('ebenezer_theme_v7')||localStorage.getItem('ebenezer_theme_v6')||'green');setHeaderColor(localStorage.getItem('ebenezer_header_v7')||'#176b45');setScreenColor(localStorage.getItem('ebenezer_background_v7')||'#f3f7f4');calc();
+
+// --- Autenticación centralizada Supabase (fase de prueba V9.2) ---
+const SUPABASE_URL='https://hmeznvecftgzgcyhxgal.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_XNgJLV6nmp5_cd6WfgRyZA_svbMslZ5';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null;
+function authMessage(msg){$('authMessage').textContent=msg}
+function showAuthScreen(){
+ document.body.classList.remove('logged-in');
+ $('sessionBar').hidden=true;
+ $('firstAdmin').hidden=true;
+ $('loginPanel').hidden=false;
+ $('manageUsersButton').hidden=true; // Alta y administración se habilitarán mediante función segura del servidor.
+ authMessage('');
+}
+async function startSession(user){
+ const {data:profile,error}=await sb.from('profiles').select('id,full_name,role,active').eq('id',user.id).maybeSingle();
+ if(error || !profile){
+  await sb.auth.signOut();
+  showAuthScreen();
+  authMessage('La cuenta inició sesión, pero todavía no tiene un perfil EBENEZER. Solicita al administrador que complete tu perfil.');
+  return;
+ }
+ if(profile.active!==true || !['admin','technician'].includes(profile.role)){
+  await sb.auth.signOut();
+  showAuthScreen();
+  authMessage('Esta cuenta no está activa o no tiene un perfil autorizado.');
+  return;
+ }
+ currentUser={id:user.id,email:user.email,name:profile.full_name,role:profile.role};
+ document.body.classList.add('logged-in');
+ $('sessionBar').hidden=false;
+ $('sessionLabel').textContent='Conectado: '+profile.full_name+' · Perfil: '+(profile.role==='admin'?'Administrador':'Técnico');
+ $('manageUsersButton').hidden=true;
+ $('userAdminPanel').hidden=true;
+ if(!storageReady)await initializeRecordStorage();
+}
+$('loginButton').onclick=async()=>{
+ const email=$('loginUser').value.trim().toLowerCase(),password=$('loginPass').value;
+ if(!email || !password){authMessage('Escribe tu correo electrónico y contraseña.');return}
+ $('loginButton').disabled=true;
+ authMessage('Verificando acceso…');
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  $('loginPass').value='';
+  await startSession(data.user);
+ }catch(e){authMessage(e.message||'No se pudo iniciar sesión. Verifica tus datos.');}
+ finally{$('loginButton').disabled=false;}
+};
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginButton').click()});
+$('showPass').onclick=()=>{const x=$('loginPass');x.type=x.type==='password'?'text':'password';$('showPass').textContent=x.type==='password'?'MOSTRAR CONTRASEÑA':'OCULTAR CONTRASEÑA'};
+$('logoutButton').onclick=async()=>{
+ await sb.auth.signOut();currentUser=null;$('userAdminPanel').hidden=true;showAuthScreen();
+};
+// Recupera una sesión válida si el usuario ya había iniciado sesión en este navegador.
+sb.auth.getSession().then(async({data,error})=>{
+ if(error){showAuthScreen();authMessage('No se pudo recuperar la sesión. Inicia sesión nuevamente.');return}
+ if(data.session?.user)await startSession(data.session.user);else showAuthScreen();
+});
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){currentUser=null;showAuthScreen();}
+});
+
+</script></body></html>
